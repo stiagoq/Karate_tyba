@@ -5,40 +5,46 @@ plugins {
 group = 'org.example'
 version = '1.0-SNAPSHOT'
 
+// Karate 1.5.x requires Java 17 or higher
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 repositories {
-    maven{
-        url 'https://repo.maven.apache.org/maven2'
-    }
+    mavenCentral()
 }
 
 dependencies {
-    testImplementation platform('org.junit:junit-bom:5.9.1')
+    // JUnit BOM para gestión centralizada de versiones JUnit 5
+    testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
 
-    //Libreria de karate
-    testImplementation 'com.intuit.karate:karate-junit5:1.2.0.RC4'
-    //Libreria de cucumber para generar reportes
-    implementation group: 'net.masterthought', name: 'cucumber-reporting', version: '5.7.5'
-    //libreria para ayudar con el reporte de cucumber
-    implementation group: 'commons-io', name: 'commons-io', version: '2.11.0'
+    // Karate Labs (nuevo groupId desde v1.5.0, antes com.intuit.karate)
+    testImplementation 'io.karatelabs:karate-junit5:1.5.1'
 
+    // Libreria de cucumber para generar reportes
+    implementation group: 'net.masterthought', name: 'cucumber-reporting', version: '5.8.1'
 
+    // Libreria para ayudar con el reporte de cucumber
+    implementation group: 'commons-io', name: 'commons-io', version: '2.17.0'
 }
 
 test {
     useJUnitPlatform()
+    // Necesario en Java 17+ para evitar advertencias de modulos abiertos
+    jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED'
+    jvmArgs '--add-opens', 'java.base/java.util=ALL-UNNAMED'
 }
 
-sourceSets{
-
-    test{
+sourceSets {
+    test {
         resources {
-            // Le da la ruta donde estan los recurso a utilizar
+            // Le da la ruta donde estan los recursos a utilizar
             srcDir file('src/test/java')
 
-            // Esto excluya los archivos . java porque no son recursos a utilizar
+            // Excluye los archivos .java porque no son recursos a utilizar
             exclude '**/*.java'
         }
-
     }
 }
